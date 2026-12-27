@@ -154,6 +154,34 @@ body:after{width:270px;height:270px;right:-210px;bottom:10vh;border:1px solid rg
 .footer .socials a{transition:color .2s,transform .2s}.footer .socials a:hover{transform:translateY(-2px)}
 @media(max-width:740px){.hero:before{width:350px;height:350px;left:-200px}.visual{border-radius:22px}.visual:before{width:275px;height:275px}.visual:after{width:190px;height:190px}#elaqe{padding-top:58px;padding-bottom:58px}#elaqe .contact{border-radius:22px}}
 @media(prefers-reduced-motion:reduce){.button,.footer .socials a{transition:none}}
+/* Unified translucent glass surfaces and calm hover states */
+.visual{border:1px solid rgba(240,77,7,.25);background:radial-gradient(ellipse at 84% 12%,rgba(240,77,7,.27),transparent 43%),linear-gradient(135deg,rgba(255,255,255,.66),rgba(255,255,255,.3));box-shadow:0 20px 52px rgba(31,27,30,.1),inset 0 1px 0 rgba(255,255,255,.78);backdrop-filter:blur(24px) saturate(145%);-webkit-backdrop-filter:blur(24px) saturate(145%);color:var(--ink)}
+.visual:before{border-color:rgba(240,77,7,.2);background:radial-gradient(circle at 34% 32%,rgba(240,77,7,.15),rgba(240,77,7,.045) 48%,transparent 70%);box-shadow:inset 0 1px 0 rgba(255,255,255,.56),0 0 70px rgba(240,77,7,.09)}
+.visual:after{border-color:rgba(240,77,7,.27);background:radial-gradient(ellipse at 35% 30%,rgba(255,255,255,.42),rgba(240,77,7,.07) 45%,transparent 70%);box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+.v-top{color:rgba(31,27,30,.55)}.v-center small{color:#c7460b}.v-center strong{color:#1f1b1e}.v-center strong span{color:var(--orange)}.v-foot{color:rgba(31,27,30,.54)}
+#layiheler .portfolio-card{border-color:rgba(255,255,255,.28);background:radial-gradient(ellipse at 88% 5%,rgba(240,77,7,.2),transparent 47%),linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.065));box-shadow:0 16px 38px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.2);backdrop-filter:blur(18px) saturate(130%);-webkit-backdrop-filter:blur(18px) saturate(130%)}
+#layiheler .portfolio-info{border-color:rgba(255,255,255,.2);background:linear-gradient(140deg,rgba(255,255,255,.2),rgba(255,255,255,.08));backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%)}
+#layiheler .portfolio-preview{background:linear-gradient(145deg,rgba(255,255,255,.72),rgba(240,77,7,.12));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#xidmetler .service{background:radial-gradient(ellipse at 88% 4%,rgba(240,77,7,.18),transparent 44%),linear-gradient(140deg,rgba(255,255,255,.61),rgba(255,255,255,.25));backdrop-filter:blur(24px) saturate(140%);-webkit-backdrop-filter:blur(24px) saturate(140%)}
+#xidmetler .service-visual:before{background:linear-gradient(145deg,rgba(255,255,255,.72),rgba(240,77,7,.13));backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%)}
+#xidmetler .service-visual span{background:rgba(255,255,255,.46);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#elaqe .contact{background:radial-gradient(ellipse at 92% 10%,rgba(255,255,255,.35),transparent 40%),linear-gradient(120deg,rgba(240,77,7,.72),rgba(240,77,7,.54) 55%,rgba(240,77,7,.68))}
+/* Replace lift, scale and rotation with restrained light and color feedback */
+.brand,.brand:hover{transform:none;letter-spacing:-1.3px;transition:color .2s ease}.brand:hover{color:#c7460b}.brand:hover i,.footer .brand:hover i{color:#c7460b}
+.button,.button:hover{transform:none;transition:background .2s ease,border-color .2s ease,box-shadow .2s ease,color .2s ease}
+.button:hover{background:linear-gradient(125deg,rgba(240,77,7,.84),rgba(240,77,7,.68));box-shadow:0 8px 22px rgba(240,77,7,.16),inset 0 1px 0 rgba(255,255,255,.44)}
+.button.secondary:hover{background:rgba(255,255,255,.62);border-color:rgba(240,77,7,.25)}
+.nav .nav-cta:hover{transform:none;background:#312b2f;box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+#layiheler .portfolio-card,#layiheler .portfolio-card:hover{transform:none;transition:border-color .22s ease,background .22s ease,box-shadow .22s ease}
+#layiheler .portfolio-card:hover{border-color:rgba(255,255,255,.44);background:radial-gradient(ellipse at 88% 5%,rgba(240,77,7,.24),transparent 47%),linear-gradient(145deg,rgba(255,255,255,.19),rgba(255,255,255,.08));box-shadow:0 18px 40px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.25)}
+#layiheler .portfolio-arrow,#layiheler .portfolio-card:hover .portfolio-arrow{transform:none;transition:background .22s ease,border-color .22s ease;color:#fff}
+#layiheler .portfolio-card:hover .portfolio-arrow{background:rgba(240,77,7,.42);border-color:rgba(255,255,255,.36)}
+#layiheler .portfolio-card:hover .portfolio-info{background:linear-gradient(140deg,rgba(255,255,255,.23),rgba(255,255,255,.1));border-color:rgba(255,255,255,.28)}
+#layiheler .portfolio-shot,#layiheler .portfolio-card:hover .portfolio-shot{transform:none;transition:none}
+#xidmetler .service,#xidmetler .service:hover{transform:none;transition:border-color .22s ease,background .22s ease,box-shadow .22s ease}
+#xidmetler .service:hover{border-color:rgba(240,77,7,.3);background:radial-gradient(ellipse at 88% 4%,rgba(240,77,7,.23),transparent 44%),linear-gradient(140deg,rgba(255,255,255,.7),rgba(255,255,255,.33));box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 18px 40px rgba(55,48,44,.12)}
+.footer .socials a,.footer .socials a:hover{transform:none;transition:color .2s ease}.footer .socials a:hover{color:#c7460b}
+@media(prefers-reduced-motion:reduce){.brand,.button,.nav .nav-cta,#layiheler .portfolio-card,#layiheler .portfolio-arrow,#xidmetler .service,.footer .socials a{transition:none}}
 </style>
 </head>
 <body>
