@@ -1,0 +1,11 @@
+{
+  "name": "vebinio-info-page",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build"
+  },
+  "dependencies": {
+    "vite": "^8.2.0"
+  }
+}
