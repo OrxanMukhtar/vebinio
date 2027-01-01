@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reclusia cabins</title>
+<meta name="claude:search" content="Demo booking website for Reclusia, a made-up forest cabin retreat. A visitor picks dates on a calendar and a guest count, sees which of four cabins are free with full prices, and sends a booking request. Misty green pine forest illustration with glass panels. Also: vacation rental site, direct booking template.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400..700&display=swap">
+<style>
+:root{--ink:#10241f;--deep:#14302a;--mist:#e9f0ed;--soft:#4c625b;--lamp:#f4b860;--line:#10241f24;--gut:clamp(18px,4vw,60px)}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;color-scheme:light;background:var(--mist);color:var(--ink);font:400 17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}ul{list-style:none}h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.08;text-wrap:balance}h2{font-size:clamp(34px,4.6vw,60px)}
+a{color:inherit}button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:var(--gut)}section{padding-block:clamp(70px,8vw,120px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border:0;border-radius:14px;background:var(--lamp);color:var(--ink);font-weight:600;text-decoration:none}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hero{position:relative;min-height:max(100svh,700px);display:flex;flex-direction:column;overflow:hidden;color:#fff;background:var(--deep)}
+.hero>.sky{position:absolute;inset:0}.hero>.wrap{position:relative;width:100%}
+.top{display:flex;justify-content:space-between;align-items:center;gap:20px;padding-block:20px;color:var(--ink)}.logo{font:400 26px/1 Marcellus,serif;text-decoration:none;padding:10px 0}
+.top nav{display:flex;gap:26px}.top nav a{text-decoration:none;padding:12px 0;font-weight:500}
+.hero h1{font-size:clamp(42px,7vw,100px);max-width:9em;color:var(--ink);margin-top:clamp(10px,4vh,50px)}
+.hero p.sub{color:var(--ink);font-size:clamp(18px,1.5vw,21px);max-width:26em;margin-top:16px}
+.find{margin:auto 0 clamp(20px,5vh,56px);border-radius:28px;padding:16px;display:grid;grid-template-columns:1.5fr 1fr auto;gap:12px;background:#10241fa8;-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);box-shadow:inset 1px 1px 0 #ffffff66,inset -1px -1px 0 #ffffff22,0 24px 50px -20px #000a}
+.find>button:not(.btn),.count{min-height:64px;border:0;border-radius:16px;background:#ffffff1f;color:#fff;text-align:left;padding:9px 18px}.find small,.count small{display:block;font-size:14px;color:#d5e4de}.find b{font-weight:600;font-size:18px}
+.count{display:flex;justify-content:space-between;align-items:center;gap:10px}.count span{display:flex;gap:8px}.count button{width:44px;height:44px;border:0;border-radius:50%;background:#ffffff2e;color:#fff;font-size:22px;line-height:1}.count button:disabled{opacity:.4}
+@media(max-width:760px){.top nav{display:none}.find{grid-template-columns:1fr}}
+</style>
+<header class="hero" id="top"><div class="sky" data-f="1"></div>
+  <div class="wrap top"><a class="logo" href="#top">Reclusia</a><nav aria-label="Main"><a href="#cabins">Cabins</a><a href="#place">Location</a><a href="#rules">House rules</a></nav></div>
+  <div class="wrap"><h1>Four cabins, and a lot of trees</h1><p class="sub">Wood stoves, hot springs down the trail, and nobody next door.</p></div>
+  <div class="wrap" style="margin-top:auto;padding-top:28px"><div class="find">
+    <button id="dates" aria-haspopup="dialog"><small>Dates</small><b id="dl">Choose arrival and departure</b></button>
+    <div class="count"><div><small>Guests</small><b id="gl">2 guests</b></div><span><button id="gm" aria-label="Fewer guests">−</button><button id="gp" aria-label="More guests">+</button></span></div>
+    <button class="btn" id="go">Check availability</button></div></div>
+</header>
+<main>
+<style>
+#status{margin:14px 0 clamp(26px,3.5vw,44px);font-size:19px;color:var(--soft)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,2.4vw,34px)}
+.cabin{background:#fff;border-radius:26px;overflow:hidden;display:flex;flex-direction:column}.cabin .pic{aspect-ratio:16/10;background:var(--deep)}.cabin .pic svg{display:block}
+.cabin .in{padding:22px 24px 24px;display:flex;flex-direction:column;gap:10px;flex:1}.cabin h3{font-size:29px}.cabin p{color:var(--soft)}
+.row{display:flex;justify-content:space-between;align-items:end;gap:14px;margin-top:auto;padding-top:12px}.row strong{font:400 27px/1.1 Marcellus,serif;display:block}.row .btn{padding:0 20px;flex:none}.row small{font-size:15px;color:var(--soft)}
+.cabin.no .pic{filter:grayscale(.8) opacity(.6)}.cabin.no .btn{background:var(--mist);cursor:default}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+</style>
+<section id="cabins"><div class="wrap"><h2>The cabins</h2><p id="status" role="status">Pick your dates to see what's free and the full price.</p><div class="grid" id="list"></div></div></section>
+
+<style>
+.place{background:var(--deep);color:#fff}.place .wrap{display:grid;grid-template-columns:1fr 1.2fr;gap:clamp(30px,5vw,80px);align-items:center}.place p{margin-top:16px;color:#cfe0d9;max-width:30em}
+.place dl{margin-top:26px}.place dl div{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid #ffffff2e}.place dd{color:var(--lamp);font-weight:600}
+.map{border-radius:28px;overflow:hidden}.map svg{display:block;width:100%;height:auto}
+@media(max-width:820px){.place .wrap{grid-template-columns:1fr}}
+</style>
+<section class="place" id="place"><div class="wrap"><div><h2>Finding us</h2><p>The last mile is gravel, and any car can make it in summer. From November to April you'll want snow tires.</p><dl><div><dt>Hot springs</dt><dd>15 min walk</dd></div><div><dt>Groceries and gas</dt><dd>20 min drive</dd></div><div><dt>Nearest airport</dt><dd>1 hr 40 min drive</dd></div></dl></div>
+  <div class="map"><svg viewBox="0 0 640 460" role="img" aria-label="Sketch map: a road from town to the cabins, with a trail to the hot springs by the river"><rect width="640" height="460" fill="#254a40"/><path d="M0 120C140 60 260 150 380 90S560 40 640 80V0H0Z" fill="#1d3d35"/><path d="M0 330C130 300 200 400 340 370S540 290 640 330" fill="none" stroke="#9cc9c4" stroke-width="18" stroke-linecap="round"/><path d="M40 430C120 330 60 260 190 230S330 250 400 190" fill="none" stroke="#e9f0ed" stroke-width="7" stroke-linecap="round"/><path d="M400 190C460 230 440 290 500 312" fill="none" stroke="#f4b860" stroke-width="5" stroke-dasharray="3 13" stroke-linecap="round"/><g fill="#f4b860"><path d="M372 190l28-44 28 44Z"/><path d="M420 168l20-32 20 32Z"/><circle cx="502" cy="316" r="11"/></g><circle cx="44" cy="426" r="11" fill="#e9f0ed"/><g fill="#fff" font-family="Figtree,sans-serif" font-size="20" font-weight="600"><text x="66" y="434">Town</text><text x="300" y="130">Reclusia</text><text x="472" y="290">Hot springs</text><text x="215" y="418" fill="#cfe0d9">River</text></g></svg></div></div></section>
+
+<style>.rules .wrap{display:grid;grid-template-columns:1fr 1.4fr;gap:clamp(30px,5vw,80px)}.rules li{display:flex;justify-content:space-between;gap:24px;padding:17px 0;border-bottom:1px solid var(--line)}.rules li:first-child{border-top:1px solid var(--line)}.rules b{font-weight:600}.rules span{text-align:right;color:var(--soft)}
+footer{background:#0c1d19;color:#cfe0d9;padding-block:34px}footer .wrap{display:flex;flex-wrap:wrap;gap:12px 30px;justify-content:space-between}
+@media(max-width:820px){.rules .wrap{grid-template-columns:1fr}}</style>
+<section class="rules" id="rules"><div class="wrap"><h2>House rules</h2><ul><li><b>Check-in</b><span>4:00 PM to 9:00 PM</span></li><li><b>Check-out</b><span>11:00 AM</span></li><li><b>Dogs</b><span>Welcome, $40 per stay</span></li><li><b>Smoking</b><span>Outside only</span></li><li><b>Canceling</b><span>Full refund up to 14 days before arrival</span></li></ul></div></section>
+</main>
+<footer><div class="wrap"><span>Demo site. Reclusia is a made-up place, and no booking here is real.</span><a href="../">Get this site for your own place</a></div></footer>
+
+<style>
+dialog{border:0;border-radius:28px;padding:0;width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:#fff;color:var(--ink)}dialog::backdrop{background:#0c1d19b0}.dlg{padding:24px}
+.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.ch h3{font-size:25px}.ic{width:46px;height:46px;border:0;border-radius:50%;background:var(--mist);font-size:20px}.ic:disabled{opacity:.35}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px 0;text-align:center}.cal span{font-size:14px;color:var(--soft);padding:6px 0}.cal button{border:0;background:none;aspect-ratio:1;min-height:42px;width:100%;border-radius:50%;font-variant-numeric:tabular-nums}.cal button:disabled{color:#a9b8b2;cursor:default}.cal .mid{background:#f4b86059;border-radius:0}.cal .end{background:var(--ink);color:#fff}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:18px}
+.sum{background:var(--mist);border-radius:18px;padding:14px 18px;margin-bottom:16px}.sum div{display:flex;justify-content:space-between;gap:12px;padding:5px 0}.sum div:last-child{border-top:1px solid var(--line);margin-top:6px;padding-top:11px;font-weight:600}
+.dlg label{display:block;font-weight:600;margin:12px 0 6px}.dlg input,.dlg textarea{width:100%;border:1.5px solid #10241f3b;border-radius:13px;padding:13px 15px;font-size:16px;background:#fff}.dlg textarea{min-height:84px;display:block}
+.dlg .btn{width:100%;margin-top:16px}.foot .btn{width:auto;margin:0}
+</style>
+<dialog id="cd" aria-labelledby="mh"><div class="dlg"><div class="ch"><button class="ic" id="pm" aria-label="Previous month">‹</button><h3 id="mh"></h3><button class="ic" id="nm" aria-label="Next month">›</button></div><div class="cal" id="cal"></div><div class="foot"><span id="ct">Choose your arrival</span><button class="btn" id="cdone">Done</button></div></div></dialog>
+<dialog id="bd" aria-labelledby="bh"><div class="dlg" id="bk"></div></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i),usd=n=>'$'+n.toLocaleString('en-US');
+/* Illustrations drawn in code; swap for the owner's photos. */
+const forest=(w,h,o)=>{let s=o.s;const r=()=>(s=(s*16807)%2147483647)/2147483647,id='f'+o.s+w;
+  const mixc=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('');
+  const pine=(x,y,k)=>{let L=`M${x} ${y-k}`,R='';const n=9;for(let i=1;i<=n;i++){const yy=y-k+k*.94*i/n,q=k*.2*(i/n)*(.8+r()*.45);L+=`L${(x-q).toFixed(1)} ${(yy+k*.02).toFixed(1)}L${(x-q*.42).toFixed(1)} ${(yy-k*.012).toFixed(1)}`;const p=k*.2*(i/n)*(.8+r()*.45);R=`L${(x+p*.42).toFixed(1)} ${(yy-k*.012).toFixed(1)}L${(x+p).toFixed(1)} ${(yy+k*.02).toFixed(1)}`+R}return L+`L${x-k*.02} ${y}h${k*.04}`+R+'Z'};
+  let g='';const N=6;for(let j=0;j<N;j++){const t=j/(N-1),y=h*(o.y+(1-o.y)*(.12+t*.98)),k=h*(.13+t*t*.5)*(o.k||1),m=Math.ceil(w/(k*.23));let d='';for(let i=0;i<=m;i++){const x=w*(i+r()*.9-.3)/m;if(o.cabin&&j>2&&Math.abs(x-w*o.cabin)<h*.3)continue;d+=pine(x,y+r()*k*.1,k*(.62+r()*.5))}
+    if(o.cabin&&j==3){const x=w*o.cabin,u=h/620,b=h*.86;g+=`<rect y="${b-4}" width="${w}" height="${h}" fill="${mixc(o.far,o.near,.75)}"/><path d="M${x-150*u} ${b}L${x} ${b-250*u}L${x+150*u} ${b}Z" fill="#0d1a17"/><path d="M${x-108*u} ${b}L${x} ${b-184*u}L${x+108*u} ${b}Z" fill="#f7c272"/><path d="M${x} ${b-184*u}V${b}M${x-62*u} ${b-78*u}H${x+62*u}M${x-52*u} ${b-78*u}V${b}M${x+52*u} ${b-78*u}V${b}" stroke="#0d1a17" stroke-width="${7*u}"/><path d="M${x-185*u} ${b-2}h${370*u}v${13*u}h${-370*u}Z" fill="#0d1a17"/>`}
+    g+=`<path d="${d}" fill="${mixc(o.far,o.near,t)}"/>`;if(j==N-1)g+=`<rect y="${h*(o.cabin?.985:.9)}" width="${w}" height="${h}" fill="${o.near}"/>`;else g+=`<rect y="${y-k*.42}" width="${w}" height="${k*.75}" fill="url(#${id}m)" opacity="${o.fog*(1-t*.75)}"/>`}
+  return`<svg viewBox="0 0 ${w} ${h}" width="100%" height="100%" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${o.sky}"/><stop offset="1" stop-color="${o.low}"/></linearGradient><linearGradient id="${id}m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${o.low}" stop-opacity="0"/><stop offset=".65" stop-color="${o.low}"/><stop offset="1" stop-color="${o.low}" stop-opacity="0"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#${id})"/>${o.sun?`<circle cx="${w*o.sun[0]}" cy="${h*o.sun[1]}" r="${h*o.sun[2]}" fill="${o.sun[3]}"/>`:''}${g}</svg>`};
+const day={sky:'#c3d4d1',low:'#eef4f1',far:'#a9c2bb',near:'#0f2a23',fog:.95};
+const C=[
+{n:'The Hermit',g:2,p:189,t:'One room, a wood stove and a bed under the window.',bad:[5,6,7,18,19],o:{...day,s:31,y:.3,cabin:.5}},
+{n:'Fern House',g:3,p:229,t:'A soaking tub on the porch and a loft the kids will fight over.',bad:[11,12,13,14],o:{sky:'#f3c9a0',low:'#fdebd6',far:'#dba982',near:'#33241b',fog:.9,s:77,y:.34,cabin:.36,sun:[.72,.36,.11,'#fff6e6']}},
+{n:'Ridge Cabin',g:4,p:279,t:'The high one. Two bedrooms and the whole valley at breakfast.',bad:[1,2,24,25,26],o:{sky:'#14263c',low:'#4f7389',far:'#3b5d72',near:'#071318',fog:.65,s:113,y:.34,cabin:.62,sun:[.26,.25,.07,'#f6f1de']}},
+{n:'Spring Lodge',g:6,p:349,t:'Three bedrooms, a long table, and the shortest walk to the hot springs.',bad:[8,9,15,16],o:{sky:'#dfe9ef',low:'#ffffff',far:'#c4d3da',near:'#2c4450',fog:.95,s:59,y:.3,cabin:.5}}];
+const sky=document.querySelector('.sky');let sw=0;const paint=()=>{if(sw==innerWidth)return;sw=innerWidth;const w=innerWidth,h=Math.max(innerHeight,700);sky.innerHTML=forest(w,h,{...day,s:31,y:w<760?.42:.47,k:w<760?.62:.82})};paint();addEventListener('resize',paint);
+
+let a=null,b=null,g=2,view,pick=0;const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());view=new Date(today.getFullYear(),today.getMonth(),1);
+const f=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'}),nights=()=>a&&b?Math.round((b-a)/864e5):0,pl=(n,w)=>n+' '+w+(n==1?'':'s');
+const free=c=>{for(let d=new Date(a);d<b;d.setDate(d.getDate()+1))if(c.bad.includes(d.getDate()))return 0;return 1};
+const list=()=>{const n=nights();let ok=0;$('list').innerHTML=C.map((c,i)=>{const fit=g<=c.g,fr=n&&free(c),can=n&&fit&&fr;if(can)ok++;const no=n&&!can;
+  return`<article class="cabin ${no?'no':''}"><div class="pic">${forest(800,500,c.o)}</div><div class="in"><h3>${c.n}</h3><p>${c.t} Sleeps ${c.g}.</p><div class="row"><div>${can?`<strong>${usd(c.p*n+85)}</strong><small>${pl(n,'night')}, cleaning included</small>`:`<strong>${usd(c.p)}</strong><small>per night</small>`}</div><button class="btn" data-i="${i}" ${no?'disabled':''}>${no?(fit?'Booked these dates':'Sleeps '+c.g):n?'Request to book':'Choose dates'}</button></div></div></article>`}).join('');
+  $('status').textContent=n?`${f(a)} to ${f(b)}, ${pl(g,'guest')}. ${ok?pl(ok,'cabin')+' free.':'Nothing free. Try other dates.'}`:"Pick your dates to see what's free and the full price.";
+  $('dl').textContent=n?`${f(a)} to ${f(b)}`:'Choose arrival and departure';$('gl').textContent=pl(g,'guest');$('gm').disabled=g<2;$('gp').disabled=g>5};
+const cal=()=>{$('mh').textContent=view.toLocaleDateString('en-US',{month:'long',year:'numeric'});$('pm').disabled=view<=today;const y=view.getFullYear(),m=view.getMonth(),L=new Date(y,m+1,0).getDate();
+  let s=['Su','Mo','Tu','We','Th','Fr','Sa'].map(x=>`<span>${x}</span>`).join('')+'<span></span>'.repeat(view.getDay());
+  for(let i=1;i<=L;i++){const d=new Date(y,m,i),e=a&&+d==+a||b&&+d==+b,mid=a&&b&&d>a&&d<b;s+=`<button data-d="${i}" class="${e?'end':mid?'mid':''}" ${d<today?'disabled':''} aria-label="${d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}">${i}</button>`}
+  $('cal').innerHTML=s;$('ct').textContent=!a?'Choose your arrival':!b?'Now choose your departure':pl(nights(),'night')};
+const openCal=()=>{cal();$('cd').showModal()};
+$('dates').onclick=openCal;$('pm').onclick=()=>{view.setMonth(view.getMonth()-1);cal()};$('nm').onclick=()=>{view.setMonth(view.getMonth()+1);cal()};
+$('cal').onclick=e=>{const t=e.target.closest('[data-d]');if(!t)return;const d=new Date(view.getFullYear(),view.getMonth(),+t.dataset.d);if(!a||b||d<=a){a=d;b=null}else b=d;cal();list()};
+const toList=()=>$('cabins').scrollIntoView();
+$('cdone').onclick=()=>{$('cd').close();if(nights())toList()};
+$('gm').onclick=()=>{g--;list()};$('gp').onclick=()=>{g++;list()};$('go').onclick=()=>nights()?toList():openCal();
+$('list').onclick=e=>{const t=e.target.closest('[data-i]');if(!t)return;if(!nights())return openCal();pick=+t.dataset.i;const c=C[pick],n=nights();
+  $('bk').innerHTML=`<div class="ch"><h3 id="bh">${c.n}</h3><button class="ic" id="bx" aria-label="Close">✕</button></div><div class="sum"><div><span>${f(a)} to ${f(b)}, ${pl(g,'guest')}</span></div><div><span>${usd(c.p)} × ${pl(n,'night')}</span><span>${usd(c.p*n)}</span></div><div><span>Cleaning</span><span>$85</span></div><div><span>Total before tax</span><span>${usd(c.p*n+85)}</span></div></div><form id="rf"><label for="nm1">Name</label><input id="nm1" autocomplete="name" required><label for="ph1">Phone</label><input id="ph1" type="tel" autocomplete="tel" placeholder="(555) 010-0199" required><label for="nt1">Anything we should know?</label><textarea id="nt1" placeholder="Arriving late, bringing a dog"></textarea><button class="btn">Send request</button></form>`;
+  $('bd').showModal();$('bx').onclick=()=>$('bd').close();
+  $('rf').onsubmit=e=>{e.preventDefault();$('bk').innerHTML=`<h3 id="bh">This is where your guest's request reaches you</h3><p style="margin:14px 0 4px">On a real site, the owner gets the dates, cabin and contact details right away. This is a demo, so nothing was sent.</p><button class="btn" id="bx">Close</button>`;$('bx').onclick=()=>$('bd').close()}};
+list();
+}
+</script>
+</body></html>
