@@ -8,7 +8,7 @@ export function hostEmail(site, r, link) {
   return {
     subject: `Booking request: ${unit}, ${day(r.arrival)}, ${r.name}`.replace(/\s+/g, ' '),
     text: `${intro}\n\n${rows.map(([k, v]) => `${k}: ${v}`).join('\n')}\n\n${next}\n${link}\n\nDo not forward this email: anyone with the link can answer the request.`,
-    html: `<div style="font:16px/1.5 system-ui,sans-serif;color:#10241f;max-width:520px"><p>${esc(intro)}</p><table cellpadding="6" style="border-collapse:collapse">${rows.map(([k, v]) => `<tr><td style="color:#4c625b;vertical-align:top">${esc(k)}</td><td style="white-space:pre-wrap"><b>${esc(v)}</b></td></tr>`).join('')}</table><p>${esc(next)}</p><p><a href="${esc(link)}" style="display:inline-block;background:#f4b860;color:#10241f;padding:14px 24px;border-radius:12px;font-weight:600;text-decoration:none">Answer this request</a></p><p style="color:#4c625b;font-size:14px">Do not forward this email: anyone with the link can answer the request.</p></div>`,
+    html: `<div style="font:16px/1.5 system-ui,sans-serif;color:#14292a;max-width:520px"><p>${esc(intro)}</p><table cellpadding="6" style="border-collapse:collapse">${rows.map(([k, v]) => `<tr><td style="color:#475a58;vertical-align:top">${esc(k)}</td><td style="white-space:pre-wrap"><b>${esc(v)}</b></td></tr>`).join('')}</table><p>${esc(next)}</p><p><a href="${esc(link)}" style="display:inline-block;background:#ea2e00;color:#ffffff;padding:14px 24px;border-radius:8px;font-size:19px;font-weight:700;text-decoration:none">Answer this request</a></p><p style="color:#475a58;font-size:14px">Do not forward this email: anyone with the link can answer the request.</p></div>`,
   };
 }
 
