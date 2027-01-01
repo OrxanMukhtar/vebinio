@@ -10,6 +10,7 @@ export const sites = {
       hermit: { name: 'The Hermit', guests: 2, price: 189, sampleBusyDays: [5, 6, 7, 18, 19] },
       fern: { name: 'Fern House', guests: 3, price: 229, sampleBusyDays: [11, 12, 13, 14] },
       ridge: { name: 'Ridge Cabin', guests: 4, price: 279, sampleBusyDays: [1, 2, 24, 25, 26] },
+      lantern: { name: 'Lantern House', guests: 5, price: 309, sampleBusyDays: [3, 4, 20, 21, 22] },
       spring: { name: 'Spring Lodge', guests: 6, price: 349, sampleBusyDays: [8, 9, 15, 16] },
     },
   },
