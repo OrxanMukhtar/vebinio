@@ -1,0 +1,25 @@
+# Rezervasiya sistemini işə salmaq
+
+Açarları heç kimə göndərmə və repoya yazma. Onlar yalnız Vercel-də qalır.
+
+1. **Neon** (neon.tech): hesab və layihə aç. SQL Editor-də `db/schema.sql` faylının mətnini yapışdırıb işə sal. "Connection string" dəyərini kopyala.
+2. **Resend** (resend.com): hesab aç, API key yarat. Domen təsdiqlənməyibsə, yalnız Resend hesabının öz email-inə göndərmək olur. Real ev sahibləri üçün domen lazımdır.
+3. **Vercel** → vebinio → Settings → Environment Variables (Production və Preview):
+
+| Ad | Dəyər |
+|---|---|
+| `DATABASE_URL` | Neon connection string |
+| `RESEND_API_KEY` | Resend açarı |
+| `BOOKING_FROM` | Domensiz test üçün `Reclusia <onboarding@resend.dev>` |
+| `RECLUSIA_DEMO_HOST_EMAIL` | Demo sorğularının gələcəyi email (domensiz: Resend hesabının email-i) |
+| `BOOKING_SECRET` | Uzun təsadüfi mətn. Yaratmaq üçün: `node -e "console.log(crypto.randomBytes(32).toString('hex'))"` |
+
+`BOOKING_SECRET` sonradan dəyişsə, köhnə email-lərdəki linklər işləməyəcək.
+
+Bu dəyərlər əlavə olunmadan branch-ı `main`-ə birləşdirmə: demoda sorğu göndərilməyəcək, qonaq xəta görəcək.
+
+## Lokal yoxlama
+`npm test`, sonra `npm run dev` → http://localhost:4173/us/demo/. Göndərilən test email-ləri: http://localhost:4173/__outbox
+
+## Yeni müştəri
+`server/sites.js` faylına yeni sayt əlavə et və onun `hostEmailEnv` dəyişənini Vercel-də yarat.

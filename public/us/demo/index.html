@@ -75,6 +75,7 @@ dialog{border:0;border-radius:28px;padding:0;width:min(480px,calc(100vw - 24px))
 .sum{background:var(--mist);border-radius:18px;padding:14px 18px;margin-bottom:16px}.sum div{display:flex;justify-content:space-between;gap:12px;padding:5px 0}.sum div:last-child{border-top:1px solid var(--line);margin-top:6px;padding-top:11px;font-weight:600}
 .dlg label{display:block;font-weight:600;margin:12px 0 6px}.dlg input,.dlg textarea{width:100%;border:1.5px solid #10241f3b;border-radius:13px;padding:13px 15px;font-size:16px;background:#fff}.dlg textarea{min-height:84px;display:block}
 .dlg .btn{width:100%;margin-top:16px}.foot .btn{width:auto;margin:0}
+.dlg .btn:disabled{opacity:.6;cursor:default}.fine{font-size:15px;color:var(--soft);margin-top:14px}.err{color:#a3261a;font-weight:600}.err:not(:empty){margin-top:12px}.hp{position:absolute;left:-9999px}#bh:focus{outline:0}
 </style>
 <dialog id="cd" aria-labelledby="mh"><div class="dlg"><div class="ch"><button class="ic" id="pm" aria-label="Previous month">‹</button><h3 id="mh"></h3><button class="ic" id="nm" aria-label="Next month">›</button></div><div class="cal" id="cal"></div><div class="foot"><span id="ct">Choose your arrival</span><button class="btn" id="cdone">Done</button></div></div></dialog>
 <dialog id="bd" aria-labelledby="bh"><div class="dlg" id="bk"></div></dialog>
@@ -91,18 +92,21 @@ const forest=(w,h,o)=>{let s=o.s;const r=()=>(s=(s*16807)%2147483647)/2147483647
     g+=`<path d="${d}" fill="${mixc(o.far,o.near,t)}"/>`;if(j==N-1)g+=`<rect y="${h*(o.cabin?.985:.9)}" width="${w}" height="${h}" fill="${o.near}"/>`;else g+=`<rect y="${y-k*.42}" width="${w}" height="${k*.75}" fill="url(#${id}m)" opacity="${o.fog*(1-t*.75)}"/>`}
   return`<svg viewBox="0 0 ${w} ${h}" width="100%" height="100%" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${o.sky}"/><stop offset="1" stop-color="${o.low}"/></linearGradient><linearGradient id="${id}m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${o.low}" stop-opacity="0"/><stop offset=".65" stop-color="${o.low}"/><stop offset="1" stop-color="${o.low}" stop-opacity="0"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#${id})"/>${o.sun?`<circle cx="${w*o.sun[0]}" cy="${h*o.sun[1]}" r="${h*o.sun[2]}" fill="${o.sun[3]}"/>`:''}${g}</svg>`};
 const day={sky:'#c3d4d1',low:'#eef4f1',far:'#a9c2bb',near:'#0f2a23',fog:.95};
+const SITE='reclusia-demo',API='/api/booking-requests',CLEAN=85;let busy={};
 const C=[
-{n:'The Hermit',g:2,p:189,t:'One room, a wood stove and a bed under the window.',bad:[5,6,7,18,19],o:{...day,s:31,y:.3,cabin:.5}},
-{n:'Fern House',g:3,p:229,t:'A soaking tub on the porch and a loft the kids will fight over.',bad:[11,12,13,14],o:{sky:'#f3c9a0',low:'#fdebd6',far:'#dba982',near:'#33241b',fog:.9,s:77,y:.34,cabin:.36,sun:[.72,.36,.11,'#fff6e6']}},
-{n:'Ridge Cabin',g:4,p:279,t:'The high one. Two bedrooms and the whole valley at breakfast.',bad:[1,2,24,25,26],o:{sky:'#14263c',low:'#4f7389',far:'#3b5d72',near:'#071318',fog:.65,s:113,y:.34,cabin:.62,sun:[.26,.25,.07,'#f6f1de']}},
-{n:'Spring Lodge',g:6,p:349,t:'Three bedrooms, a long table, and the shortest walk to the hot springs.',bad:[8,9,15,16],o:{sky:'#dfe9ef',low:'#ffffff',far:'#c4d3da',near:'#2c4450',fog:.95,s:59,y:.3,cabin:.5}}];
+{id:'hermit',n:'The Hermit',g:2,p:189,t:'One room, a wood stove and a bed under the window.',o:{...day,s:31,y:.3,cabin:.5}},
+{id:'fern',n:'Fern House',g:3,p:229,t:'A soaking tub on the porch and a loft the kids will fight over.',o:{sky:'#f3c9a0',low:'#fdebd6',far:'#dba982',near:'#33241b',fog:.9,s:77,y:.34,cabin:.36,sun:[.72,.36,.11,'#fff6e6']}},
+{id:'ridge',n:'Ridge Cabin',g:4,p:279,t:'The high one. Two bedrooms and the whole valley at breakfast.',o:{sky:'#14263c',low:'#4f7389',far:'#3b5d72',near:'#071318',fog:.65,s:113,y:.34,cabin:.62,sun:[.26,.25,.07,'#f6f1de']}},
+{id:'spring',n:'Spring Lodge',g:6,p:349,t:'Three bedrooms, a long table, and the shortest walk to the hot springs.',o:{sky:'#dfe9ef',low:'#ffffff',far:'#c4d3da',near:'#2c4450',fog:.95,s:59,y:.3,cabin:.5}}];
 const sky=document.querySelector('.sky');let sw=0;const paint=()=>{if(sw==innerWidth)return;sw=innerWidth;const w=innerWidth,h=Math.max(innerHeight,700);sky.innerHTML=forest(w,h,{...day,s:31,y:w<760?.42:.47,k:w<760?.62:.82})};paint();addEventListener('resize',paint);
 
 let a=null,b=null,g=2,view,pick=0;const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());view=new Date(today.getFullYear(),today.getMonth(),1);
 const f=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'}),nights=()=>a&&b?Math.round((b-a)/864e5):0,pl=(n,w)=>n+' '+w+(n==1?'':'s');
-const free=c=>{for(let d=new Date(a);d<b;d.setDate(d.getDate()+1))if(c.bad.includes(d.getDate()))return 0;return 1};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const free=c=>{for(let d=new Date(a);d<b;d.setDate(d.getDate()+1))if((busy[c.id]||[]).includes(iso(d)))return 0;return 1};
+const load=()=>fetch(API+'?site='+SITE).then(r=>r.ok?r.json():Promise.reject()).then(j=>{busy=j.busy;list()}).catch(()=>{});
 const list=()=>{const n=nights();let ok=0;$('list').innerHTML=C.map((c,i)=>{const fit=g<=c.g,fr=n&&free(c),can=n&&fit&&fr;if(can)ok++;const no=n&&!can;
-  return`<article class="cabin ${no?'no':''}"><div class="pic">${forest(800,500,c.o)}</div><div class="in"><h3>${c.n}</h3><p>${c.t} Sleeps ${c.g}.</p><div class="row"><div>${can?`<strong>${usd(c.p*n+85)}</strong><small>${pl(n,'night')}, cleaning included</small>`:`<strong>${usd(c.p)}</strong><small>per night</small>`}</div><button class="btn" data-i="${i}" ${no?'disabled':''}>${no?(fit?'Booked these dates':'Sleeps '+c.g):n?'Request to book':'Choose dates'}</button></div></div></article>`}).join('');
+  return`<article class="cabin ${no?'no':''}"><div class="pic">${forest(800,500,c.o)}</div><div class="in"><h3>${c.n}</h3><p>${c.t} Sleeps ${c.g}.</p><div class="row"><div>${can?`<strong>${usd(c.p*n+CLEAN)}</strong><small>${pl(n,'night')}, cleaning included</small>`:`<strong>${usd(c.p)}</strong><small>per night</small>`}</div><button class="btn" data-i="${i}" ${no?'disabled':''}>${no?(fit?'Booked these dates':'Sleeps '+c.g):n?'Request to book':'Choose dates'}</button></div></div></article>`}).join('');
   $('status').textContent=n?`${f(a)} to ${f(b)}, ${pl(g,'guest')}. ${ok?pl(ok,'cabin')+' free.':'Nothing free. Try other dates.'}`:"Pick your dates to see what's free and the full price.";
   $('dl').textContent=n?`${f(a)} to ${f(b)}`:'Choose arrival and departure';$('gl').textContent=pl(g,'guest');$('gm').disabled=g<2;$('gp').disabled=g>5};
 const cal=()=>{$('mh').textContent=view.toLocaleDateString('en-US',{month:'long',year:'numeric'});$('pm').disabled=view<=today;const y=view.getFullYear(),m=view.getMonth(),L=new Date(y,m+1,0).getDate();
@@ -116,10 +120,15 @@ const toList=()=>$('cabins').scrollIntoView();
 $('cdone').onclick=()=>{$('cd').close();if(nights())toList()};
 $('gm').onclick=()=>{g--;list()};$('gp').onclick=()=>{g++;list()};$('go').onclick=()=>nights()?toList():openCal();
 $('list').onclick=e=>{const t=e.target.closest('[data-i]');if(!t)return;if(!nights())return openCal();pick=+t.dataset.i;const c=C[pick],n=nights();
-  $('bk').innerHTML=`<div class="ch"><h3 id="bh">${c.n}</h3><button class="ic" id="bx" aria-label="Close">✕</button></div><div class="sum"><div><span>${f(a)} to ${f(b)}, ${pl(g,'guest')}</span></div><div><span>${usd(c.p)} × ${pl(n,'night')}</span><span>${usd(c.p*n)}</span></div><div><span>Cleaning</span><span>$85</span></div><div><span>Total before tax</span><span>${usd(c.p*n+85)}</span></div></div><form id="rf"><label for="nm1">Name</label><input id="nm1" autocomplete="name" required><label for="ph1">Phone</label><input id="ph1" type="tel" autocomplete="tel" placeholder="(555) 010-0199" required><label for="nt1">Anything we should know?</label><textarea id="nt1" placeholder="Arriving late, bringing a dog"></textarea><button class="btn">Send request</button></form>`;
+  $('bk').innerHTML=`<div class="ch"><h3 id="bh">${c.n}</h3><button class="ic" id="bx" aria-label="Close">✕</button></div><div class="sum"><div><span>${f(a)} to ${f(b)}, ${pl(g,'guest')}</span></div><div><span>${usd(c.p)} × ${pl(n,'night')}</span><span>${usd(c.p*n)}</span></div><div><span>Cleaning</span><span>${usd(CLEAN)}</span></div><div><span>Total before tax</span><span>${usd(c.p*n+CLEAN)}</span></div></div><form id="rf"><label for="nm1">Name</label><input id="nm1" autocomplete="name" maxlength="100" required><label for="em1">Email</label><input id="em1" type="email" autocomplete="email" maxlength="200" required><label for="ph1">Phone</label><input id="ph1" type="tel" autocomplete="tel" placeholder="(555) 010-0199" maxlength="40" required><label for="nt1">Anything we should know?</label><textarea id="nt1" maxlength="1000" placeholder="Arriving late, bringing a dog"></textarea><div class="hp" aria-hidden="true"><label for="ws1">Website</label><input id="ws1" tabindex="-1" autocomplete="off"></div><p class="fine">This is a demo. Your details go to Vebinio, the studio that made it, and no cabin gets booked.</p><p class="err" id="er" role="alert"></p><button class="btn" id="sb">Send request</button></form>`;
   $('bd').showModal();$('bx').onclick=()=>$('bd').close();
-  $('rf').onsubmit=e=>{e.preventDefault();$('bk').innerHTML=`<h3 id="bh">This is where your guest's request reaches you</h3><p style="margin:14px 0 4px">On a real site, the owner gets the dates, cabin and contact details right away. This is a demo, so nothing was sent.</p><button class="btn" id="bx">Close</button>`;$('bx').onclick=()=>$('bd').close()}};
-list();
+  $('rf').onsubmit=async e=>{e.preventDefault();const sb=$('sb'),er=$('er'),v=i=>$(i).value;if(sb.disabled)return;sb.disabled=true;sb.textContent='Sending…';er.textContent='';
+    let msg="We couldn't send your request. Check your connection and try again.";
+    try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({site:SITE,unit:c.id,arrival:iso(a),departure:iso(b),guests:g,name:v('nm1'),email:v('em1'),phone:v('ph1'),note:v('nt1'),website:v('ws1')})});
+      if(r.ok){$('bk').innerHTML=`<h3 id="bh" tabindex="-1">Request received</h3><p style="margin:14px 0 4px">On a real site, the owner gets the dates, cabin and contact details by email and can accept or decline from there. This is a demo, so no cabin is booked.</p><button class="btn" id="bx">Close</button>`;$('bx').onclick=()=>$('bd').close();$('bh').focus();return}
+      const j=await r.json().catch(()=>({}));if(j.error)msg=j.error;if(r.status==409)load()}catch{}
+    er.textContent=msg;sb.disabled=false;sb.textContent='Send request'}};
+list();load();
 }
 </script>
 </body></html>

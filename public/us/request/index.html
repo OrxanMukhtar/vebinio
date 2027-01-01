@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Booking request</title>
+<style>
+:root{--ink:#10241f;--mist:#e9f0ed;--soft:#4c625b;--lamp:#f4b860}
+*{box-sizing:border-box}body{margin:0;color-scheme:light;background:var(--mist);color:var(--ink);font:400 17px/1.55 system-ui,sans-serif}
+main{max-width:600px;margin:0 auto;padding:clamp(24px,6vw,64px) 18px}h1{font:400 clamp(30px,6vw,42px)/1.1 Georgia,serif;margin:0 0 8px;text-wrap:balance}p{margin:0}
+#st{color:var(--soft);font-size:19px}dl{margin:26px 0 0;background:#fff;border-radius:22px;padding:8px 22px}dl div{display:flex;justify-content:space-between;gap:20px;padding:12px 0;border-bottom:1px solid #10241f1f}dl div:last-child{border:0}dt{color:var(--soft)}dd{margin:0;text-align:right;font-weight:600;overflow-wrap:anywhere;min-width:0;white-space:pre-wrap}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}button,.b{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 24px;border:0;border-radius:14px;background:var(--lamp);color:var(--ink);font-family:inherit;font-size:17px;font-weight:600;line-height:1.2;text-decoration:none;cursor:pointer}.alt{background:#fff}button:disabled{opacity:.6;cursor:default}
+#er{color:#a3261a;font-weight:600;margin-top:16px}:focus-visible{outline:3px solid var(--ink);outline-offset:3px}[hidden]{display:none!important}
+</style>
+</head>
+<body><main>
+<h1 id="h">Booking request</h1><p id="st" role="status">Loading…</p>
+<dl id="d" hidden></dl><div class="acts" id="acts" hidden></div><p id="er" role="alert"></p>
+<noscript>Please turn on JavaScript to answer this request.</noscript>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);let token='';try{token=decodeURIComponent(location.hash.slice(1))}catch{}
+const day=s=>new Date(s+'T00:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'short',month:'short',day:'numeric',year:'numeric'});
+const SAY={pending:'Waiting for your answer.',accepted:'You accepted this. The dates are blocked on your site.',declined:'You declined this. The dates are open.'};
+const el=(t,x,c)=>{const e=document.createElement(t);e.textContent=x;if(c)e.className=c;return e};
+const show=r=>{
+  $('h').textContent=r.unitName+', '+r.siteName;$('st').textContent=SAY[r.status];
+  $('d').replaceChildren(...[['Arrival',day(r.arrival)],['Departure',day(r.departure)],['Guests',r.guests],['Total before tax','$'+r.total.toLocaleString('en-US')],['Name',r.name],['Phone',r.phone],['Email',r.email],['Note',r.note||'None']].map(([k,v])=>{const w=document.createElement('div');w.append(el('dt',k),el('dd',v));return w}));$('d').hidden=false;
+  const btn=(x,a,c)=>{const b=el('button',x,c);b.onclick=()=>act(a);return b},A=[];
+  if(r.status=='pending')A.push(btn('Accept and block the dates','accept'),btn('Decline','decline','alt'));
+  if(r.status=='accepted')A.push(btn('Cancel and open the dates','decline','alt'));
+  const m=el('a','Email '+r.name,'b '+(r.status=='pending'?'alt':''));m.href='mailto:'+encodeURIComponent(r.email)+'?subject='+encodeURIComponent('Your request for '+r.unitName+', '+day(r.arrival));A.push(m);
+  $('acts').replaceChildren(...A);$('acts').hidden=false};
+const act=async action=>{const bs=document.querySelectorAll('#acts button');bs.forEach(b=>b.disabled=true);$('er').textContent='';
+  try{const q=await fetch('/api/booking-decision',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,action})}),j=await q.json();if(!q.ok)throw new Error(j.error);show(j.request)}
+  catch(e){$('er').textContent=e instanceof TypeError||e instanceof SyntaxError?"We couldn't reach the site. Please try again.":e.message;if(action=='view')$('st').textContent='';bs.forEach(b=>b.disabled=false)}};
+act('view');
+}
+</script>
+</body></html>
