@@ -1,1 +1,22 @@
-{ "version": "0.0.1", "configurations": [{ "name": "booking-dev", "runtimeExecutable": "node", "runtimeArgs": ["scripts/dev.mjs"], "port": 4173 }] }
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "booking-dev",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "scripts/dev.mjs"
+      ],
+      "port": 4173
+    },
+    {
+      "name": "booking-no-accounts",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "scripts/dev.mjs",
+        "--no-accounts"
+      ],
+      "port": 4174
+    }
+  ]
+}

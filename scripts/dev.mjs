@@ -6,12 +6,14 @@ import { fileURLToPath } from 'node:url';
 import { PGlite } from '@electric-sql/pglite';
 import { createApi } from '../server/api.js';
 
-const port = 4173, origin = `http://localhost:${port}`, root = fileURLToPath(new URL('../public/', import.meta.url));
+// --no-accounts runs the site as it is before Neon and Resend are set up.
+const off = process.argv.includes('--no-accounts');
+const port = off ? 4174 : 4173, origin = `http://localhost:${port}`, root = fileURLToPath(new URL('../public/', import.meta.url));
 const db = new PGlite(), outbox = [];
 await db.exec(await readFile(new URL('../db/schema.sql', import.meta.url), 'utf8'));
 const api = createApi({
   query: async (t, p) => (await db.query(t, p)).rows,
-  env: { BOOKING_SECRET: 'local-only', RESEND_API_KEY: 'local-only', BOOKING_FROM: 'dev@localhost', RECLUSIA_DEMO_HOST_EMAIL: 'host@localhost', PUBLIC_ORIGIN: origin },
+  env: off ? {} : { BOOKING_SECRET: 'local-only', RESEND_API_KEY: 'local-only', BOOKING_FROM: 'dev@localhost', RECLUSIA_DEMO_HOST_EMAIL: 'host@localhost', PUBLIC_ORIGIN: origin },
   fetch: async (_, init) => { outbox.push(JSON.parse(init.body)); return Response.json({}); },
 });
 const routes = { 'GET /api/booking-requests': api.availability, 'POST /api/booking-requests': api.create, 'POST /api/booking-decision': api.decision, 'GET /__outbox': () => Response.json(outbox) };

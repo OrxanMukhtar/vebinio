@@ -27,6 +27,7 @@ export function createApi({ query, env, fetch = globalThis.fetch, now = () => ne
     if (missing.length) log(`Booking setup is incomplete, missing: ${missing.join(', ')}`);
     return !missing.length;
   };
+  const needs = site => ['BOOKING_SECRET', 'RESEND_API_KEY', 'BOOKING_FROM', site.hostEmailEnv];
   const notReady = () => fail(503, 'Booking requests are not available right now.');
   const origin = () => env.PUBLIC_ORIGIN || (env.VERCEL_ENV === 'preview' && env.VERCEL_URL ? `https://${env.VERCEL_URL}` : 'https://vebinio.vercel.app');
 
@@ -49,12 +50,14 @@ export function createApi({ query, env, fetch = globalThis.fetch, now = () => ne
     const id = new URL(request.url).searchParams.get('site'), site = findSite(id);
     if (!site) return fail(404, 'Unknown site.');
     const today = todayIn(site.timeZone, now());
-    const rows = await query('select unit, night::text from booked_nights where site = $1 and night >= $2::date', [id, today]);
+    // Without the accounts there is nothing to read, and the page must not pretend to send.
+    const live = needs(site).every(n => env[n]);
+    const rows = !live ? [] : await query('select unit, night::text from booked_nights where site = $1 and night >= $2::date', [id, today]);
     const end = new Date(Date.parse(today) + 400 * 864e5).toISOString().slice(0, 10), days = nightsBetween(today, end);
     const busy = {};
     for (const [u, unit] of Object.entries(site.units))
       busy[u] = [...new Set([...days.filter(d => sampleBusy(unit, d)), ...rows.filter(r => r.unit === u).map(r => r.night)])].sort();
-    return json({ busy });
+    return json({ busy, live });
   }
 
   async function create(request) {
@@ -65,7 +68,7 @@ export function createApi({ query, env, fetch = globalThis.fetch, now = () => ne
     if (body.website) return json({ ok: true }, 201);
     const { errors, value: v } = validateRequest(site, body, now());
     if (errors) return fail(400, Object.values(errors)[0], { fields: errors });
-    if (!ready(['BOOKING_SECRET', 'RESEND_API_KEY', 'BOOKING_FROM', site.hostEmailEnv])) return notReady();
+    if (!ready(needs(site))) return notReady();
 
     const ip = keyed(env.BOOKING_SECRET, 'ip', request.headers.get('x-real-ip') ?? 'unknown');
     const [{ n }] = await query("select count(*)::int as n from booking_requests where ip_hash = $1 and created_at > now() - interval '1 hour'", [ip]);

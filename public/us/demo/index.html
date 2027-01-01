@@ -113,7 +113,7 @@ dialog{border:0;border-radius:28px;padding:0;width:min(480px,calc(100vw - 24px))
 <script type="module">
 import { wrap, pose, settle, nearest } from './deck.js';
 const $=i=>document.getElementById(i),usd=n=>'$'+n.toLocaleString('en-US'),pl=(n,w)=>n+' '+w+(n==1?'':'s');
-const SITE='reclusia-demo',API='/api/booking-requests',CLEAN=85;let busy={};
+const SITE='reclusia-demo',API='/api/booking-requests',CLEAN=85;let busy={},live=false;/* live: requests really go out. Otherwise the form only shows how it works. */
 const C=[
 {id:'hermit',n:'The Hermit',g:2,p:189,rooms:'One room',lake:3,plus:'Forest window',t:'One room and a big window by the bed, so you wake up looking at leaves.'},
 {id:'fern',n:'Fern House',g:3,p:229,rooms:'1 bedroom',lake:5,plus:'Hanging fireplace',t:'A hanging fireplace, a balcony in the branches, and firewood stacked and ready.'},
@@ -128,7 +128,7 @@ const f=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'}),iso=d=>d.
 const nights=()=>a&&b?Math.round((b-a)/864e5):0,taken=(c,d)=>(busy[c.id]||[]).includes(iso(d));
 const open4=c=>{for(let d=new Date(a);d<b;d.setDate(d.getDate()+1))if(taken(c,d))return false;return true};
 const state=c=>g>c.g?'small':!nights()?'ask':open4(c)?'free':'booked';
-const load=()=>fetch(API+'?site='+SITE).then(r=>r.ok?r.json():Promise.reject()).then(j=>{busy=j.busy;refresh()}).catch(()=>{});
+const load=()=>fetch(API+'?site='+SITE).then(r=>r.ok?r.json():Promise.reject()).then(j=>{busy=j.busy;live=j.live===true;refresh()}).catch(()=>{});
 
 /* Cards */
 deck.innerHTML=C.map((c,i)=>`<button class="card" data-i="${i}"><span class="face"><img src="img/${c.id}.webp" alt="" draggable="false"><span class="dim"></span><span class="cap"><b>${c.n}</b><small></small></span></span><span class="num" aria-hidden="true">${i+1} / ${N}</span></button>`).join('');
@@ -199,22 +199,23 @@ const $$ui=off=>{document.querySelector('.ui').inert=off;document.querySelector(
 const hide=()=>history.back();
 addEventListener('popstate',()=>{if(!oT)return;oT=0;document.body.classList.remove('open');box.classList.remove('on');$$ui(false);refresh();go();cards[mod(target)].focus({preventScroll:true})});
 function fill(){
-  const c=C[mod(target)],n=nights(),s=state(c);
+  const c=C[mod(target)],n=nights(),s=state(c),real=live;
   const top=`<img class="in" src="img/${c.id}-in.webp" alt="Inside ${c.n}"><div class="bar"><h2 id="dh" tabindex="-1">${c.n}</h2><button class="ic" id="dx" aria-label="Back to all cabins">✕</button></div>`;
   const when=`<div class="when"><span>${n?`${f(a)} to ${f(b)}, ${pl(g,'guest')}`:''}</span><button id="dd" type="button">Change dates</button></div>`;
   box.innerHTML=top+(s==='small'?`<p>${c.t}</p><p>It sleeps up to ${c.g}, and you have ${g} guests.</p><button class="btn" id="dd2">See bigger cabins</button>`
    :s==='ask'?`<p>${c.t} Sleeps ${c.g}, ${usd(c.p)} a night.</p><button class="btn" id="dd">Choose dates</button>`
    :s==='booked'?`<p>${c.t}</p>${when}<p>Someone else has this cabin for at least one of those nights.</p><button class="btn" id="dd2">See free cabins</button>`
    :`<p>${c.t}</p>${when}<div class="sum"><div><span>${usd(c.p)} × ${pl(n,'night')}</span><span>${usd(c.p*n)}</span></div><div><span>Cleaning</span><span>${usd(CLEAN)}</span></div><div><span>Total before tax</span><span>${usd(c.p*n+CLEAN)}</span></div></div>
-    <form id="rf"><label for="nm1">Name</label><input id="nm1" autocomplete="name" maxlength="100" required><label for="em1">Email</label><input id="em1" type="email" autocomplete="email" maxlength="200" required><label for="ph1">Phone</label><input id="ph1" type="tel" autocomplete="tel" maxlength="40" placeholder="(555) 010-0199" required><label for="nt1">Anything we should know?</label><textarea id="nt1" maxlength="1000" placeholder="Arriving late, bringing a dog"></textarea><div class="hp" aria-hidden="true"><label for="ws1">Website</label><input id="ws1" tabindex="-1" autocomplete="off"></div><p class="fine">This is a demo. Your details go to Vebinio, the studio that made it, and no cabin gets booked.</p><p class="err" id="er" role="alert"></p><button class="btn" id="sb">Send request</button></form>`);
+    <form id="rf"><label for="nm1">Name</label><input id="nm1" autocomplete="name" maxlength="100" required><label for="em1">Email</label><input id="em1" type="email" autocomplete="email" maxlength="200" required><label for="ph1">Phone</label><input id="ph1" type="tel" autocomplete="tel" maxlength="40" placeholder="(555) 010-0199" required><label for="nt1">Anything we should know?</label><textarea id="nt1" maxlength="1000" placeholder="Arriving late, bringing a dog"></textarea><div class="hp" aria-hidden="true"><label for="ws1">Website</label><input id="ws1" tabindex="-1" autocomplete="off"></div><p class="fine">${real?'This is a demo. Your details go to Vebinio, the studio that made it, and no cabin gets booked.':'This is a demo. Nothing you type here is sent or saved.'}</p><p class="err" id="er" role="alert"></p><button class="btn" id="sb">Send request</button></form>`);
   $('dx').onclick=hide;if($('dd'))$('dd').onclick=openCal;
   if($('dd2'))$('dd2').onclick=()=>{addEventListener('popstate',()=>turnFree(),{once:true});hide()};
-  if($('rf')){for(const k of ['nm1','em1','ph1','nt1']){$(k).value=draft[k]||'';$(k).oninput=()=>draft[k]=$(k).value}$('rf').onsubmit=e=>{e.preventDefault();send(c)}}
+  if($('rf')){for(const k of ['nm1','em1','ph1','nt1']){$(k).value=draft[k]||'';$(k).oninput=()=>draft[k]=$(k).value}$('rf').onsubmit=e=>{e.preventDefault();real?send(c):done(c,false)}}
 }
+function done(c,real){draft={};sent=true;box.innerHTML=`<img class="in" src="img/${c.id}-in.webp" alt=""><h2 id="bh" tabindex="-1" style="font-size:38px">${real?'Request received':"That's how guests book"}</h2><p>${c.n}, ${f(a)} to ${f(b)}, ${pl(g,'guest')}.</p><p>On a real site, the owner gets the dates, cabin and contact details by email and can accept or decline from there. ${real?'This is a demo, so no cabin is booked.':'This is a demo, so nothing was sent.'}</p><button class="btn" id="bx">Back to the cabins</button>`;box.scrollTop=0;$('bx').onclick=hide;$('bh').focus({preventScroll:true})}
 async function send(c){
   const sb=$('sb'),er=$('er'),v=i=>$(i).value;if(sb.disabled)return;sb.disabled=true;sb.textContent='Sending…';er.textContent='';let msg="We couldn't send your request. Check your connection and try again.";
   try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({site:SITE,unit:c.id,arrival:iso(a),departure:iso(b),guests:g,name:v('nm1'),email:v('em1'),phone:v('ph1'),note:v('nt1'),website:v('ws1')})});
-    if(r.ok){draft={};sent=true;box.innerHTML=`<img class="in" src="img/${c.id}-in.webp" alt=""><h2 id="bh" tabindex="-1" style="font-size:38px">Request received</h2><p>${c.n}, ${f(a)} to ${f(b)}, ${pl(g,'guest')}.</p><p>On a real site, the owner gets the dates, cabin and contact details by email and can accept or decline from there. This is a demo, so no cabin is booked.</p><button class="btn" id="bx">Back to the cabins</button>`;box.scrollTop=0;$('bx').onclick=hide;$('bh').focus({preventScroll:true});return}
+    if(r.ok){done(c,true);return}
     const j=await r.json().catch(()=>({}));if(j.error)msg=j.error;if(r.status===409)load()}catch{}
   er.textContent=msg;sb.disabled=false;sb.textContent='Send request'}
 const turnFree=()=>turnTo(nearest(mod(Math.round(target)),C.map(c=>state(c)==='free'||state(c)==='ask')));

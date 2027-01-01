@@ -92,3 +92,9 @@ test('missing setup gives a clear 503 and stores nothing', async () => {
     assert.ok(s.logs[0].includes(k)); assert.equal((await s.db.query('select 1 from booking_requests')).rows.length, 0);
   }
 });
+test('without the accounts set up, the demo still gets its sample calendar and is told not to send', async () => {
+  const get = async s => { const r = await s.api.availability(new Request('https://site.example/api?site=reclusia-demo')); return { status: r.status, ...(await r.json()) }; };
+  const off = await get(await setup({ RESEND_API_KEY: '' })), on = await get(await setup());
+  assert.equal(off.status, 200); assert.equal(off.live, false); assert.ok(off.busy.hermit.includes('2027-03-05'));
+  assert.equal(on.live, true); assert.deepEqual(off.busy, on.busy);
+});

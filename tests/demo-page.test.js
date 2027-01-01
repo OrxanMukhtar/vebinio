@@ -13,4 +13,5 @@ test('cabins, sizes and prices shown in the demo match what the server charges',
 test('the demo says it is a made-up place and where details go', () => {
   assert.match(html, /Reclusia is a made-up place/);
   assert.match(html, /Your details go to Vebinio/);
+  assert.match(html, /Nothing you type here is sent or saved/);
 });

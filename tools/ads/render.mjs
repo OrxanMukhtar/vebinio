@@ -18,7 +18,7 @@ const types = { '.html': 'text/html; charset=utf-8', '.jpg': 'image/jpeg', '.web
 const next = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1), day = d => `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 const server = createServer(async (req, res) => {
   const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-  if (path.startsWith('/api/')) { req.resume(); res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify(req.method === 'GET' ? { busy: { fern: [3, 4, 20, 21, 22].map(day) } } : { ok: true })); }
+  if (path.startsWith('/api/')) { req.resume(); res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify(req.method === 'GET' ? { live: true, busy: { fern: [3, 4, 20, 21, 22].map(day) } } : { ok: true })); }
   try {
     const file = path === '/ad.html' ? fileURLToPath(new URL('ad.html', import.meta.url)) : normalize(join(pub, extname(path) ? path : path + '/index.html'));
     if (path !== '/ad.html' && !file.startsWith(normalize(pub))) throw 0;

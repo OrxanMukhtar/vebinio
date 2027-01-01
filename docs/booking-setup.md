@@ -16,7 +16,7 @@ Açarları heç kimə göndərmə və repoya yazma. Onlar yalnız Vercel-də qal
 
 `BOOKING_SECRET` sonradan dəyişsə, köhnə email-lərdəki linklər işləməyəcək.
 
-Bu dəyərlər əlavə olunmadan branch-ı `main`-ə birləşdirmə: demoda sorğu göndərilməyəcək, qonaq xəta görəcək.
+Bu dəyərlər olmadan da demo işləyir, amma heç nə göndərmir və bunu qonağa açıq yazır. Dəyərləri əlavə edib yenidən deploy edəndən sonra real göndərməyə özü keçir.
 
 ## Lokal yoxlama
 `npm test`, sonra `npm run dev` → http://localhost:4173/us/demo/. Göndərilən test email-ləri: http://localhost:4173/__outbox
