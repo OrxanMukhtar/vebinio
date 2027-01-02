@@ -12,6 +12,15 @@ export function hostEmail(site, r, link) {
   };
 }
 
+export function inquiryEmail(r) {
+  const rows = [['Name', r.name], ['Email', r.email], ['Listing', r.listing || 'None'], ['Message', r.message || 'None'], ['Ad', r.source]];
+  return {
+    subject: `Reclusia inquiry from ${r.name}`.replace(/\s+/g, ' '),
+    text: `New message from the sales page.\n\n${rows.map(([k, v]) => `${k}: ${v}`).join('\n')}\n\nReply to this email to answer them.`,
+    html: `<div style="font:16px/1.5 system-ui,sans-serif;max-width:520px"><p>New message from the sales page.</p>${rows.map(([k, v]) => `<p style="white-space:pre-wrap"><b>${esc(k)}:</b> ${esc(v)}</p>`).join('')}<p>Reply to this email to answer them.</p></div>`,
+  };
+}
+
 export async function sendEmail({ env, fetch }, { id, to, replyTo, ...content }) {
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',

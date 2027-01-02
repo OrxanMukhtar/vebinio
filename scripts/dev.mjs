@@ -5,18 +5,20 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PGlite } from '@electric-sql/pglite';
 import { createApi } from '../server/api.js';
+import { createLeads } from '../server/leads.js';
 
 // --no-accounts runs the site as it is before Neon and Resend are set up.
 const off = process.argv.includes('--no-accounts');
 const port = off ? 4174 : 4173, origin = `http://localhost:${port}`, root = fileURLToPath(new URL('../public/', import.meta.url));
 const db = new PGlite(), outbox = [];
 await db.exec(await readFile(new URL('../db/schema.sql', import.meta.url), 'utf8'));
-const api = createApi({
+const deps = {
   query: async (t, p) => (await db.query(t, p)).rows,
-  env: off ? {} : { BOOKING_SECRET: 'local-only', RESEND_API_KEY: 'local-only', BOOKING_FROM: 'dev@localhost', RECLUSIA_DEMO_HOST_EMAIL: 'host@localhost', PUBLIC_ORIGIN: origin },
+  env: off ? {} : { BOOKING_SECRET: 'local-only', RESEND_API_KEY: 'local-only', BOOKING_FROM: 'dev@localhost', RECLUSIA_DEMO_HOST_EMAIL: 'host@localhost', PUBLIC_ORIGIN: origin, INQUIRY_EMAIL: 'owner@localhost', DATABASE_URL: 'local' },
   fetch: async (_, init) => { outbox.push(JSON.parse(init.body)); return Response.json({}); },
-});
-const routes = { 'GET /api/booking-requests': api.availability, 'POST /api/booking-requests': api.create, 'POST /api/booking-decision': api.decision, 'GET /__outbox': () => Response.json(outbox) };
+};
+const api = createApi(deps), leads = createLeads(deps);
+const routes = { 'GET /api/booking-requests': api.availability, 'POST /api/booking-requests': api.create, 'POST /api/booking-decision': api.decision, 'GET /api/inquiries': leads.status, 'POST /api/inquiries': leads.create, 'POST /api/events': leads.event, 'GET /__events': async () => Response.json((await db.query('select * from page_events')).rows), 'GET /__outbox': () => Response.json(outbox) };
 const types = { '.html': 'text/html; charset=utf-8', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.js': 'text/javascript', '.svg': 'image/svg+xml' };
 
 createServer(async (req, res) => {

@@ -33,7 +33,7 @@ h1,h2,h3{font-family:"Funnel Display",system-ui,sans-serif;font-weight:500;line-
 @media(max-width:860px){.hero .two{grid-template-columns:1fr}.show .ph{width:30%;right:0}}
 </style>
 <header class="hero"><div class="wrap top"><a class="mark" href="https://instagram.com/vebinio">vebinio</a><a href="#more">More sites</a></div>
-  <div class="wrap two"><div><h1>This booking site can be yours for $349</h1><p>Reclusia is a finished website for cabins and small stays. We put in your name, photos, prices and house rules, and you get booking requests directly.</p><div class="cta"><a class="btn" href="demo/index.html">Try the live demo</a><a class="btn alt" href="https://ig.me/m/vebinio">Message us</a></div></div>
+  <div class="wrap two"><div><h1>This booking site can be yours for $349</h1><p>Reclusia is a finished website for cabins and small stays. We put in your name, photos, prices and house rules, and you get booking requests directly.</p><div class="cta"><a class="btn" href="demo/index.html">Try the live demo</a><a class="btn alt" id="tocontact" href="/us/#contact">Message us</a></div></div>
   <a class="show" href="demo/index.html" aria-label="Open the Reclusia demo"><span class="pc"><img src="desktop.jpg" alt="Reclusia home page on a computer" width="1440" height="900"></span><span class="ph"><img src="phone.jpg" alt="Reclusia on a phone" width="780" height="1688"></span></a></div>
 </header>
 
@@ -74,10 +74,39 @@ input[type=range]{width:100%;height:44px;margin:10px 0 16px;accent-color:var(--i
 
 <style>
 .end{background:#2b100d;color:#fff}.end .btn{background:var(--flame);color:var(--ink);margin-top:28px}.end p{margin-top:16px;max-width:32em;color:#ffdcc9}.end small{display:block;margin-top:clamp(56px,7vw,100px);font-size:15px;color:#ffdcc9}.end :focus-visible{outline-color:#fff}
+.reach{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}.reach .btn{margin:0}.end .reach .alt{background:#fff}
+.ask{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:720px;margin-top:32px}.ask[hidden],.ask+p[hidden]{display:none}.ask label{display:grid;gap:6px;font-weight:500}.ask .w{grid-column:1/-1}
+.ask input,.ask textarea{width:100%;min-height:52px;padding:13px 16px;border:1.5px solid #c98f78;border-radius:16px;background:#fff;color:var(--ink);font:inherit}.ask textarea{min-height:120px;resize:vertical}.ask [aria-invalid=true]{border-color:var(--flame);box-shadow:0 0 0 3px var(--flame)}
+.ask .hp{position:absolute;left:-9999px}.ask .btn{margin:0;border:0;font:500 17px/1.2 "Funnel Sans",sans-serif;cursor:pointer;justify-self:start}.ask .btn:disabled{opacity:.6}.ask .w p{margin:0;font-size:15px}.ask #askmsg:not(:empty){color:#fff;font-size:17px;margin-top:14px}
+@media(max-width:640px){.ask{grid-template-columns:1fr}}
 </style>
-<section class="end"><div class="wrap"><h2>Send us your listing</h2><p>We're a small studio in Baku, working in English with hosts in the US. Tell us where your place is and what guests love about it.</p><a class="btn" href="https://ig.me/m/vebinio">Message us on Instagram</a><small>© 2027 Vebinio. Not affiliated with Airbnb. Fee rate from Airbnb's help center, checked January 2027.</small></div></section>
+<section class="end" id="contact"><div class="wrap"><h2>Send us your listing</h2><p>We're a small studio in Baku, working in English with hosts in the US. Tell us where your place is and what guests love about it.</p>
+  <form class="ask" id="ask" hidden novalidate><label>Your name<input name="name" autocomplete="name" maxlength="100" required></label><label>Email<input name="email" type="email" autocomplete="email" maxlength="200" required></label><label class="w">Link to your listing (optional)<input name="listing" inputmode="url" maxlength="500"></label><label class="w">What do guests love about it? (optional)<textarea name="message" maxlength="2000"></textarea></label><label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label><div class="w"><button class="btn">Send my listing</button><p id="askmsg" role="status"></p><p style="margin-top:14px">We use your details only to answer you.</p></div></form>
+  <p id="asked" tabindex="-1" hidden>Thank you. We got your message and will reply by email.</p>
+  <div class="reach"><a class="btn" href="mailto:mukhtarli@qonaq.im?subject=My%20listing">Email mukhtarli@qonaq.im</a><a class="btn alt" href="https://wa.me/Mukhtarli">WhatsApp</a><a class="btn alt" href="https://ig.me/m/vebinio">Instagram</a></div><small>© 2027 Vebinio. Not affiliated with Airbnb. Fee rate from Airbnb's help center, checked January 2027.</small></div></section>
 <script>
 {const $=i=>document.getElementById(i),m=n=>'$'+Math.round(n).toLocaleString('en-US');
 const up=()=>{const v=+$('rev').value;$('o1').textContent=m(v);$('o2').textContent=m(v*.845);$('o3').textContent=m(v*.155)};$('rev').addEventListener('input',up);up()}
+</script>
+<script type="module">
+import {count,source} from './track.js';
+count('view');
+// Scrolls in place, so the ad name in the address is kept.
+document.getElementById('tocontact').addEventListener('click',e=>{e.preventDefault();document.getElementById('contact').scrollIntoView();document.querySelector('.reach a').focus({preventScroll:true})});
+document.querySelectorAll('.reach a').forEach(a=>a.addEventListener('click',()=>count('contact')));
+const f=document.getElementById('ask'),msg=document.getElementById('askmsg'),done=document.getElementById('asked'),btn=f.querySelector('button');
+// The form appears only when messages can really be delivered.
+fetch('/api/inquiries').then(r=>r.json()).then(j=>{f.hidden=j.live!==true}).catch(()=>{});
+f.addEventListener('submit',async e=>{
+  e.preventDefault();btn.disabled=true;msg.textContent='Sending…';
+  f.querySelectorAll('[aria-invalid]').forEach(i=>i.removeAttribute('aria-invalid'));
+  try{
+    const r=await fetch('/api/inquiries',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...Object.fromEntries(new FormData(f)),source:source()})}),j=await r.json();
+    if(r.ok){count('contact');f.hidden=true;done.hidden=false;done.focus();return}
+    msg.textContent=j.error;
+    const bad=Object.keys(j.fields??{}).map(k=>f.elements[k]);bad.forEach(i=>i.setAttribute('aria-invalid','true'));bad[0]?.focus();
+  }catch{msg.textContent='We could not send that. Check your connection and try again.'}
+  btn.disabled=false;
+});
 </script>
 </body></html>

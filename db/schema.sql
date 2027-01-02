@@ -28,3 +28,26 @@ create table if not exists booked_nights (
   request_id uuid references booking_requests (id) on delete cascade,
   primary key (site, unit, night)
 );
+
+-- Messages from the sales page.
+create table if not exists inquiries (
+  id uuid primary key,
+  name text not null,
+  email text not null,
+  listing text not null default '',
+  message text not null default '',
+  source text not null,
+  ip_hash text not null,
+  created_at timestamptz not null default now(),
+  notified_at timestamptz
+);
+create index if not exists inquiries_ip on inquiries (ip_hash, created_at);
+
+-- Daily totals per ad. Nothing about the visitor is kept.
+create table if not exists page_events (
+  day date not null,
+  event text not null,
+  source text not null,
+  n int not null,
+  primary key (day, event, source)
+);

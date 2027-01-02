@@ -6,12 +6,12 @@ import { keyed, makeToken, readToken } from './token.js';
 
 const MAX_BODY = 10_000, PER_HOUR = 5;
 const COLS = 'id::text, site, unit, arrival::text, departure::text, guests, name, email, phone, note, total, status';
-const json = (body, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
-const fail = (status, error, extra) => json({ error, ...extra }, status);
+export const json = (body, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
+export const fail = (status, error, extra) => json({ error, ...extra }, status);
 const findSite = id => (typeof id === 'string' && Object.hasOwn(sites, id) ? sites[id] : null);
 const TAKEN = 'Those dates were just taken. Please try other dates.';
 
-async function readBody(request) {
+export async function readBody(request) {
   const text = await request.text();
   if (text.length > MAX_BODY) return { bad: fail(413, 'That request is too long.') };
   try {
