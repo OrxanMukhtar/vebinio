@@ -52,8 +52,9 @@ export function createLeads({ query, env, fetch = globalThis.fetch, log = consol
     const { body, bad } = await readBody(request);
     if (bad) return bad;
     if (!EVENTS.includes(body.event)) return fail(400, 'Unknown event.');
-    if (env.DATABASE_URL) await query(
-      'insert into page_events (day, event, source, n) values (current_date, $1, $2, 1) on conflict (day, event, source) do update set n = page_events.n + 1', [body.event, from(body.source)]);
+    // A missed count is only logged: the visitor's page must not show an error for it.
+    if (env.DATABASE_URL) try { await query(
+      'insert into page_events (day, event, source, n) values (current_date, $1, $2, 1) on conflict (day, event, source) do update set n = page_events.n + 1', [body.event, from(body.source)]); } catch (e) { log(`Could not count an event: ${e.code ?? ''} ${e.message}`); }
     return new Response(null, { status: 204 });
   }
 

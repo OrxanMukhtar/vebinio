@@ -66,3 +66,7 @@ test('without a database events are ignored quietly', async () => {
   const s = await setup({ DATABASE_URL: '' }); assert.equal((await s.post('event', { event: 'view' })).status, 204);
   assert.equal((await s.rows('page_events')).length, 0);
 });
+test('a broken database does not turn a page visit into an error', async () => {
+  const s = await setup(); await s.db.exec('drop table page_events');
+  assert.equal((await s.post('event', { event: 'view' })).status, 204); assert.equal(s.logs.length, 1);
+});
